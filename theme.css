@@ -1,73 +1,99 @@
-/* Change these colors and font names to restyle the whole planner. */
 :root {
-  --planner-green: #164c3c;
-  --planner-ink: #173c31;
-  --planner-ivory: #f6f3e9;
-  --planner-paper: #fffef9;
-  --planner-line: #dedfd2;
-  --planner-muted: #64746b;
-  --planner-amber: #a55c20;
-  --planner-amber-soft: #fff1dc;
-  --marimo-text-font: "Avenir Next", "Segoe UI", Arial, sans-serif;
-  --marimo-heading-font: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  --planner-blue: #123fa4;
+  --planner-ink: #191b1d;
+  --planner-ivory: #f4f0e6;
+  --planner-paper: #fbf8ef;
+  --planner-line: #d4d0c5;
+  --planner-muted: #626361;
+  --planner-alert: #b53825;
+  --planner-alert-soft: #f4e2d8;
+  --marimo-text-font: 'Planner Sans', Arial, sans-serif;
+  --marimo-heading-font: 'Planner Sans', Arial, sans-serif;
   --background: var(--planner-ivory);
   --foreground: var(--planner-ink);
-  --primary: var(--planner-green);
-  --primary-foreground: #ffffff;
+  --primary: var(--planner-blue);
+  --primary-foreground: #fffdf2;
   --border: var(--planner-line);
-  --ring: var(--planner-green);
+  --ring: var(--planner-blue);
 }
+html { scroll-behavior: smooth; }
 body { background: var(--planner-ivory); }
 .marimo { color: var(--planner-ink); }
-.marimo h1, .marimo h2, .marimo h3 { font-family: var(--marimo-heading-font); }
-.planner-hero {
-  background: var(--planner-green);
-  color: #fffef9;
-  border-radius: 24px;
-  padding: 34px 38px 38px;
-  margin: 8px 0 10px;
+.marimo h1,.marimo h2,.marimo h3 { font-family: var(--marimo-heading-font); }
+.planner-hero { margin: 0 0 8px; border-top: 2px solid var(--planner-ink); border-bottom: 1px solid var(--planner-ink); padding: 19px 0 30px; }
+.planner-brand { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:0 0 25px; }
+.planner-brand-name { font-size:12px; font-weight:800; letter-spacing:-.03em; }
+.planner-mark { color:var(--planner-blue); font-size:24px; margin-right:7px; vertical-align:middle; }
+.planner-edition { font-family:Georgia,serif; font-size:13px; font-style:italic; color:var(--planner-muted); }
+.planner-hero-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:30px; align-items:center; }
+.planner-eyebrow { font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.planner-hero h1 { font-family:'Planner Display',Impact,sans-serif; font-weight:900; text-transform:uppercase; color:var(--planner-ink)!important; font-size:clamp(78px,12vw,155px); line-height:.79; letter-spacing:-.045em; margin:18px 0 25px; }
+.planner-hero h1 span { color:var(--planner-blue); }
+.planner-hero p { font-size:13px; line-height:1.8; max-width:350px; margin:0; color:var(--planner-muted); }
+.planner-dial-panel { position:relative; background:#e4e6df; min-height:310px; border-radius:160px 160px 8px 8px; padding:35px 25px 22px; overflow:hidden; animation:color-open .9s cubic-bezier(.2,.7,.2,1) both; }
+.planner-dial { position:relative; display:grid; place-items:center; margin:0 auto 22px; width:220px; height:220px; border-radius:50%; background:repeating-conic-gradient(from -120deg,var(--planner-blue) 0deg 1deg,transparent 1deg 6deg); }
+.planner-dial::before { content:''; position:absolute; inset:16px; border-radius:50%; background:var(--planner-ivory); box-shadow:inset 0 0 0 1px var(--planner-blue); }
+.planner-dial::after { content:''; position:absolute; width:2px; height:35px; background:var(--planner-alert); top:9px; left:50%; transform-origin:1px 101px; transform:rotate(40deg); }
+.planner-dial-inner { position:relative; text-align:center; }
+.planner-dial-number { font-family:'Planner Display',Impact,sans-serif; font-size:86px; color:var(--planner-blue); line-height:1; }
+.planner-dial-unit { font-size:9px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; }
+.planner-dial-caption { text-align:center; font-family:Georgia,serif; font-style:italic; font-size:13px; color:var(--planner-muted); }
+.planner-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border:1px solid var(--planner-ink); margin:4px 0; }
+.planner-metric { padding:22px 24px; background:var(--planner-paper); border-right:1px solid var(--planner-ink); transition:background .2s ease,transform .2s ease; }
+.planner-metric:last-child { border-right:0; }
+.planner-metric:first-child { background:var(--planner-blue); color:var(--planner-paper); }
+.planner-metric:first-child .planner-metric-label,.planner-metric:first-child .planner-metric-note { color:#e2e7fa; }
+.planner-metric:hover { transform:translateY(-3px); }
+.planner-metric-label { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--planner-muted); font-weight:800; }
+.planner-metric-value { font-family:'Planner Display',Impact,sans-serif; font-weight:900; font-size:72px; line-height:1; letter-spacing:-.03em; margin:12px 0 8px; }
+.planner-metric-note { font-size:11px; color:var(--planner-muted); line-height:1.5; }
+.planner-metric-attention { background:var(--planner-alert-soft); }
+.planner-metric-attention .planner-metric-value { color:var(--planner-alert); }
+.planner-section { display:block; margin:0 0 16px; animation:panel-arrive .45s ease both; }
+.planner-section .planner-eyebrow { color:var(--planner-blue); }
+.planner-section h2 { font-family:'Planner Display',Impact,sans-serif; text-transform:uppercase; font-weight:900; font-size:39px; line-height:1; letter-spacing:-.015em; margin:7px 0 10px; color:var(--planner-ink); }
+.planner-section p { font-size:12px; line-height:1.7; color:var(--planner-muted); max-width:620px; margin:0; }
+.planner-holiday { border-top:1px solid var(--planner-line); border-bottom:1px solid var(--planner-line); padding:15px 0; font-size:12px; line-height:1.6; }
+.planner-holiday strong { color:var(--planner-blue); font-size:10px; letter-spacing:.08em; text-transform:uppercase; margin-right:15px; }
+.marimo select { min-height:46px; border:1px solid var(--planner-line); border-bottom:2px solid var(--planner-ink); border-radius:3px; background:var(--planner-paper); padding:10px 12px; font:inherit; color:var(--planner-ink); transition:border-color .2s ease,background .2s ease; }
+.marimo select:hover { border-color:var(--planner-blue); background:#eeede5; }
+.marimo select:focus-visible,.marimo button:focus-visible,.planner-footer a:focus-visible { outline:3px solid #6689de; outline-offset:4px; }
+.marimo table { font-size:12px; }
+.planner-footer { position:relative; overflow:hidden; background:var(--planner-blue); color:var(--planner-paper); margin:20px 0 0; padding:34px 32px 175px; min-height:330px; }
+.planner-footer-art { position:absolute; inset:auto 0 -10px; height:170px; pointer-events:none; }
+.planner-footer-art svg { display:block; width:100%; height:100%; }
+.planner-footer-top { display:flex; justify-content:space-between; gap:25px; flex-wrap:wrap; position:relative; z-index:1; }
+.planner-footer-name { font-family:Georgia,serif; font-size:26px; letter-spacing:-.04em; }
+.planner-footer h2 { font-family:Georgia,serif; font-style:italic; font-weight:400; color:var(--planner-paper); font-size:clamp(26px,4vw,40px); line-height:1.2; max-width:370px; margin:24px 0 12px; }
+.planner-footer p { font-size:11px; line-height:1.8; color:#e1e5f1; max-width:330px; }
+.planner-footer-links { display:flex; flex-direction:column; gap:12px; font-size:11px; padding-top:6px; }
+.planner-footer a { color:#fff7df!important; text-decoration:none; border-bottom:1px solid #839bce; padding-bottom:5px; transition:color .2s ease; }
+.planner-footer a:hover { color:#f7c7a2!important; }
+@keyframes panel-arrive { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes color-open { from { clip-path:circle(0% at 50% 50%); opacity:0; } to { clip-path:circle(100% at 50% 50%); opacity:1; } }
+@media(max-width:640px) {
+  .planner-hero-grid { grid-template-columns:1fr; gap:22px; }
+  .planner-hero h1 { font-size:clamp(80px,23vw,140px); margin-top:16px; }
+  .planner-dial-panel { min-height:0; border-radius:8px; display:flex; align-items:center; justify-content:space-around; padding:20px 15px; gap:20px; }
+  .planner-dial { width:110px; height:110px; margin:0; flex-shrink:0; }
+  .planner-dial::before { inset:9px; }
+  .planner-dial::after { height:18px; top:4px; transform-origin:1px 51px; }
+  .planner-dial-number { font-size:48px; }
+  .planner-dial-unit { font-size:7px; }
+  .planner-dial-caption { max-width:130px; text-align:left; font-size:14px; }
+  .planner-brand { padding-bottom:12px; }
+  .planner-brand-name { font-size:11px; }
+  .planner-edition { font-size:11px; }
+  .planner-metric { padding:16px 11px; }
+  .planner-metric-label { font-size:8px; min-height:24px; }
+  .planner-metric-value { font-size:48px; }
+  .planner-metric-note { font-size:9px; }
+  .planner-section h2 { font-size:33px; }
+  .planner-footer { padding:26px 23px 145px; }
+  .planner-footer-art { height:130px; }
+  .planner-footer-art svg { min-width:650px; margin-left:-150px; }
 }
-.planner-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
-.planner-mark {
-  display: inline-grid; place-items: center; width: 38px; height: 38px;
-  border: 1px solid #83a38f; border-radius: 10px;
-  font-size: 13px; font-weight: 750; letter-spacing: -0.5px;
+@media(prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  *,*::before,*::after { animation:none!important; transition:none!important; }
 }
-.planner-brand-name { font-size: 13px; font-weight: 650; letter-spacing: 0.02em; }
-.planner-hero .planner-eyebrow { color: #bcd2b6; }
-.planner-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: 0.13em; text-transform: uppercase; }
-.planner-hero h1 {
-  color: #fffef9 !important; font-size: clamp(30px, 4vw, 44px);
-  font-weight: 650; line-height: 1.12; letter-spacing: -0.045em; margin: 10px 0 14px;
-}
-.planner-hero p { color: #e1eadc; max-width: 530px; font-size: 15px; line-height: 1.65; margin: 0; }
-.planner-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 4px 0; }
-.planner-metric { padding: 23px 24px; background: var(--planner-paper); border: 1px solid var(--planner-line); border-radius: 18px; }
-.planner-metric-label { font-size: 12px; color: var(--planner-muted); font-weight: 650; }
-.planner-metric-value { font-size: 40px; line-height: 1.2; letter-spacing: -0.04em; font-weight: 650; margin: 10px 0 5px; }
-.planner-metric-note { font-size: 11px; color: var(--planner-muted); line-height: 1.5; }
-.planner-metric-attention { background: var(--planner-amber-soft); border-color: #e7d3b3; }
-.planner-metric-attention .planner-metric-value { color: var(--planner-amber); }
-.planner-section { margin: 8px 0 14px; }
-.planner-section .planner-eyebrow { color: var(--planner-muted); }
-.planner-section h2 { color: var(--planner-ink); font-size: 23px; font-weight: 650; letter-spacing: -0.025em; margin: 5px 0 7px; }
-.planner-section p { font-size: 13px; color: var(--planner-muted); margin: 0; line-height: 1.65; }
-.planner-holiday {
-  display: flex; align-items: flex-start; gap: 14px; border-left: 3px solid var(--planner-green);
-  background: #e9eee2; border-radius: 0 12px 12px 0; padding: 16px 20px; font-size: 13px; line-height: 1.65;
-}
-.planner-holiday strong { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
-/* Native controls keep their keyboard behavior and gain larger touch targets. */
-.marimo select { min-height: 44px; border: 1px solid var(--planner-line); border-radius: 9px; background: var(--planner-paper); padding: 9px 12px; font: inherit; color: var(--planner-ink); }
-.marimo select:focus-visible, .marimo button:focus-visible { outline: 3px solid #8aae8f; outline-offset: 3px; }
-.marimo table { font-size: 13px; }
-@media (max-width: 580px) {
-  .planner-hero { padding: 25px 23px 29px; border-radius: 18px; }
-  .planner-brand { margin-bottom: 26px; }
-  .planner-metrics { gap: 8px; }
-  .planner-metric { padding: 17px 12px; border-radius: 13px; }
-  .planner-metric-label { font-size: 10px; min-height: 28px; }
-  .planner-metric-value { font-size: 30px; }
-  .planner-metric-note { font-size: 10px; }
-}
-@media (max-width: 340px) { .planner-metrics { grid-template-columns: 1fr; } }

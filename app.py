@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium", app_title="Team Capacity Planner", css_file="theme.css")
+app = marimo.App(width="medium", app_title="Team Capacity Planner", css_file="theme.css", html_head_file="head.html")
 
 
 @app.cell
@@ -20,7 +20,7 @@ def _():
     from dotenv import load_dotenv
 
     panel_style = {"background": "var(--planner-paper)", "border": "1px solid var(--planner-line)",
-                   "border-radius": "18px", "padding": "24px", "margin": "4px 0"}
+                   "border-radius": "4px", "padding": "24px", "margin": "4px 0"}
     root = Path(__file__).resolve().parent
     _loaded = load_dotenv(root / ".env")
     return alt, csv, date, duckdb, json, mo, os, panel_style, pl, requests, root, timedelta
@@ -89,12 +89,23 @@ def _(duckdb, root, timedelta):
 def _(mo):
     mo.Html("""
     <header class="planner-hero">
-      <div class="planner-brand"><span class="planner-mark">BA</span>
-        <span class="planner-brand-name">BabsonAI Labs</span></div>
-      <div class="planner-eyebrow">People / Projects / Possibilities</div>
-      <h1>Team Capacity Planner</h1>
-      <p>A clearer view of your team's week. See existing commitments,
-      account for holidays, and make space before assigning more work.</p>
+      <div class="planner-brand">
+        <span class="planner-brand-name"><span class="planner-mark">✳</span>BabsonAI Labs / Planning desk</span>
+        <span class="planner-edition">2027 / US calendar</span>
+      </div>
+      <div class="planner-hero-grid">
+        <div><div class="planner-eyebrow">A little room for better work.</div>
+          <h1>Team<br><span>capacity.</span></h1>
+          <p>Team Capacity Planner. See commitments, account for holidays,
+          and find room before assigning more work.</p>
+        </div>
+        <div class="planner-dial-panel" aria-label="Planning assumption: a standard 40-hour week before holidays">
+          <div class="planner-dial"><div class="planner-dial-inner">
+            <div class="planner-dial-number">40</div><div class="planner-dial-unit">hours / base week</div>
+          </div></div>
+          <div class="planner-dial-caption">A standard week.<br>Adjusted for real holidays.</div>
+        </div>
+      </div>
     </header>
     """)
     return
@@ -168,21 +179,21 @@ def _(alt, capacity, mo, panel_style, roster):
         x=alt.X("committed_hours:Q", title="Weekly committed hours", axis=alt.Axis(tickCount=6)),
         y=alt.Y("employee:N", sort="-x", title=None),
         color=alt.condition(alt.datum.committed_hours > capacity,
-                            alt.value("#a55c20"), alt.value("#164c3c")),
+                            alt.value("#b53825"), alt.value("#123fa4")),
         tooltip=[alt.Tooltip("employee:N", title="Employee"),
                  alt.Tooltip("committed_hours:Q", title="Committed hours"),
                  alt.Tooltip("capacity_hours:Q", title="Capacity"),
                  alt.Tooltip("over_capacity_hours:Q", title="Hours above capacity")],
     ).properties(height=230)
     capacity_line = alt.Chart(alt.Data(values=[{"limit": capacity}])).mark_rule(
-        color="#64746b", strokeDash=[5, 4], size=2
+        color="#626361", strokeDash=[5, 4], size=2
     ).encode(x="limit:Q")
     mo.vstack([
-        mo.Html('<div class="planner-section"><span class="planner-eyebrow">02 / See the balance</span><h2>Weekly workload</h2><p>All active projects, side by side. Amber bars exceed this week’s capacity; the dashed line marks the limit.</p></div>'),
-        (workload_chart + capacity_line).properties(width="container", background="#fffef9")
+        mo.Html('<div class="planner-section"><span class="planner-eyebrow">02 / See the balance</span><h2>Weekly workload</h2><p>All active projects, side by side. Red bars exceed this week’s capacity; the dashed line marks the limit.</p></div>'),
+        (workload_chart + capacity_line).properties(width="container", background="#fbf8ef")
             .configure_view(stroke=None)
-            .configure_axis(labelFont="sans-serif", titleFont="sans-serif", labelColor="#64746b",
-                            titleColor="#64746b", gridColor="#e6e7dc", domain=False,
+            .configure_axis(labelFont="Planner Sans", titleFont="Planner Sans", labelColor="#626361",
+                            titleColor="#626361", gridColor="#dedacf", domain=False,
                             ticks=False, labelPadding=10, titlePadding=16),
     ]).style(panel_style)
     return
@@ -332,6 +343,30 @@ def _(json, mo, root):
     - [US public holidays]({source_info['source']}) downloaded **{source_info['downloaded_at'][:10]}**. Retained {source_info['kept']} nationwide public-holiday records; excluded {source_info['excluded']} regional/non-public records. Only dates in this saved source affect capacity.
     - The summary explains the displayed estimates. Review the numbers before making staffing decisions.
     """)})
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo, root):
+    _contours = (root / "public/contours.svg").read_text()
+    mo.Html("""
+    <footer class="planner-footer">
+      <div class="planner-footer-top">
+        <div><div class="planner-footer-name">✳ BabsonAI Labs</div>
+          <h2>Good work starts<br>with a little breathing room.</h2>
+          <p>Standing commitments. Real holiday dates. A clearer view of the week ahead.
+          Staffing records are fictional; capacity is a planning estimate.</p>
+        </div>
+        <div class="planner-footer-links">
+          <span class="planner-eyebrow">The details</span>
+          <a href="https://date.nager.at/api/v3/PublicHolidays/2027/US" target="_blank" rel="noopener noreferrer">Holiday data ↗</a>
+          <a href="https://github.com/hoonkimx/team-capacity-planner" target="_blank" rel="noopener noreferrer">Project &amp; methodology ↗</a>
+          <span>Planning edition / 2027</span>
+        </div>
+      </div>
+      <div class="planner-footer-art" aria-hidden="true"><!-- contours --></div>
+    </footer>
+    """.replace("<!-- contours -->", _contours))
     return
 
 

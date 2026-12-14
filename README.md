@@ -32,11 +32,11 @@ Walkthrough video: to be recorded and added before the video deadline.
 
 ## The person who tried it
 
-Nicole, who is outside this course, tried the app and said she wanted a more attractive design. In response, I added a green-and-ivory theme, clearer headings, summary cards, larger controls, and a more readable workload chart and table. The design changes keep the same planning features and calculations.
+Nicole, who is outside this course, tried the app and said she wanted a more attractive design. In response, I redesigned the app with clearer headings, summary cards, larger controls, and a more readable workload chart and table. The final direction uses cobalt and cream, condensed editorial typography, subtle transitions, and an illustrated footer. The design changes keep the same planning features and calculations.
 
 ## How I know these numbers are right
 
-The [verification cell in app.py](app.py#L274) reads the original CSV files and adds each person's active-project hours with a Python loop. It separately counts distinct weekday holiday dates, calculates capacity, and compares the totals, roster membership, capacity, and excess hours with the product's SQL results. An `assert` stops the check if the numbers disagree; opening **Check these numbers** shows the comparisons for the selected inputs.
+The [verification cell in app.py](app.py#L285) reads the original CSV files and adds each person's active-project hours with a Python loop. It separately counts distinct weekday holiday dates, calculates capacity, and compares the totals, roster membership, capacity, and excess hours with the product's SQL results. An `assert` stops the check if the numbers disagree; opening **Check these numbers** shows the comparisons for the selected inputs.
 
 For Customer Support Assistant in the week of January 18, 2027, Alex Morgan has 60 committed hours (20 on each of three active projects). The holiday lowers capacity from 40 to 32 hours, so he is 28 hours above capacity. In the January 4 week, capacity is 40 hours and he is 20 hours above capacity.
 
@@ -58,7 +58,7 @@ The [join-count cell](app.py#L38) checks **48 assignments → 48 after joining p
 
 ### AI step
 
-The [staffing_summary function](app.py#L210) sends the selected project's name, week, holiday dates, capacity, and employee totals to OpenRouter using `deepseek/deepseek-v4.1-flash-1017`. It reads the key from an environment variable. The [button cell](app.py#L259) calls it only when the user asks for a summary, rather than spending shared credit each time an input changes.
+The [staffing_summary function](app.py#L221) sends the selected project's name, week, holiday dates, capacity, and employee totals to OpenRouter using `deepseek/deepseek-v4.1-flash-1017`. It reads the key from an environment variable. The [button cell](app.py#L270) calls it only when the user asks for a summary, rather than spending shared credit each time an input changes.
 
 The model's job is to turn the table into a short explanation for a manager, including the overloaded employees and what to review before assigning work. SQL and Python calculate the numbers; the model explains them. The prompt tells it to use only the supplied report and not invent skills or availability. A live check of the January 18 example correctly returned Alex's 60 hours, 32-hour capacity, and 28-hour excess. A second live check used the planned Future Staff Portal and an ordinary week: it correctly reported 40-hour capacity and no overloaded employees. The summary is advice to review, not an automatic staffing decision.
 
@@ -91,6 +91,12 @@ The refresh was run successfully on December 14, 2026: **17 source records, 10 n
 
 Use the Free instance. Build: `uv sync --frozen && uv run python db/build.py`. Start: `uv run marimo run app.py --host 0.0.0.0 --port $PORT --headless`. The [render.yaml](render.yaml) records these settings without a key.
 
-### Visual theme
+### Visual theme and responsive design
 
-The green-and-ivory palette and typography are in [theme.css](theme.css). The app uses marimo’s custom CSS support and shared panel styles. The redesign responds to Nicole’s request for a more attractive design; it changes the presentation while keeping the same inputs and workload calculations.
+I also tried a responsive visual redesign after Nicole asked for a more attractive interface. The app uses a cobalt-and-cream palette, large condensed headings, a capacity dial labelled as the 40-hour baseline, clearer data panels, and an original contour illustration in its footer. The dial is a visual explanation of the baseline, not a measure of the selected week's capacity; the changing capacity is in the summary cards and table.
+
+The layout was checked at desktop and phone widths. Selectors stack on smaller screens, the table keeps employee names visible when scrolled, and the chart resizes. Short CSS reveals and hover transitions add feedback. A `prefers-reduced-motion` rule disables the animations and transitions when requested. These presentation changes keep the SQL and capacity calculations the same.
+
+The design word bank was **cobalt, cream, engraved, oversized, condensed, editorial, asymmetric, tactile, modular, and deliberate**. Inspiration came from supplied Sequel footer and Dazed references, the [card-to-page animation](https://ca.pinterest.com/pin/395261304821200857/), and the [Orchid site reference](https://ca.pinterest.com/pin/1091982240929432766/). The app uses its own layout and contour artwork.
+
+Colors and layout are in [theme.css](theme.css). [head.html](head.html) embeds the two bundled fonts so they load without an external font request. The original font files and SIL Open Font Licenses are in [public/fonts](public/fonts): [Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) for headings and [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) for body text. The contour drawing is in [public/contours.svg](public/contours.svg).

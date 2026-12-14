@@ -148,8 +148,7 @@ def _(mo, week_holidays):
 
 @app.cell(hide_code=True)
 def _(alt, capacity, mo, pl, roster):
-    workload_frame = pl.DataFrame(roster)
-    workload_chart = alt.Chart(workload_frame).mark_bar(cornerRadiusEnd=3).encode(
+    workload_chart = alt.Chart(alt.Data(values=roster)).mark_bar(orient="horizontal", size=28).encode(
         x=alt.X("committed_hours:Q", title="Weekly hours across active projects"),
         y=alt.Y("employee:N", sort="-x", title=None),
         color=alt.condition(alt.datum.committed_hours > capacity,
@@ -159,12 +158,12 @@ def _(alt, capacity, mo, pl, roster):
                  alt.Tooltip("capacity_hours:Q", title="Capacity"),
                  alt.Tooltip("over_capacity_hours:Q", title="Hours above capacity")],
     ).properties(height=230)
-    capacity_line = alt.Chart(pl.DataFrame({"limit": [capacity]})).mark_rule(
+    capacity_line = alt.Chart(alt.Data(values=[{"limit": capacity}])).mark_rule(
         color="#334155", strokeDash=[5, 4], size=2
     ).encode(x="limit:Q")
     mo.vstack([
         mo.md("## Weekly workload\nAmber bars exceed capacity. The dashed line marks this week's capacity."),
-        mo.ui.altair_chart(workload_chart + capacity_line, chart_selection=False),
+        (workload_chart + capacity_line).properties(width="container"),
     ])
     return
 

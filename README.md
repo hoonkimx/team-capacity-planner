@@ -26,7 +26,7 @@ uv run marimo run app.py
 
 Copy `.env.example` to `.env` and set the course OpenRouter key privately for the summary. On Render, set `OPENROUTER_API_KEY` in the service's environment settings. The table and chart still work when the summary service is unavailable. The class key expires December 31, 2026, and uses shared credit.
 
-Render link: deployment in progress.
+Product: [Open Team Capacity Planner](https://team-capacity-planner-cbyz.onrender.com/). The free service may take about a minute to wake after inactivity.
 
 Walkthrough video: to be recorded and added before the video deadline.
 
@@ -36,7 +36,7 @@ Nicole is the planned tester outside the course. Her trial and feedback are stil
 
 ## How I know these numbers are right
 
-The [verification cell in app.py](app.py#L248) reads the original CSV files and adds each person's active-project hours with a Python loop. It separately counts distinct weekday holiday dates, calculates capacity, and compares the totals, roster membership, capacity, and excess hours with the product's SQL results. An `assert` stops the check if the numbers disagree; opening **Check these numbers** shows the comparisons for the selected inputs.
+The [verification cell in app.py](app.py#L250) reads the original CSV files and adds each person's active-project hours with a Python loop. It separately counts distinct weekday holiday dates, calculates capacity, and compares the totals, roster membership, capacity, and excess hours with the product's SQL results. An `assert` stops the check if the numbers disagree; opening **Check these numbers** shows the comparisons for the selected inputs.
 
 For Customer Support Assistant in the week of January 18, 2027, Alex Morgan has 60 committed hours (20 on each of three active projects). The holiday lowers capacity from 40 to 32 hours, so he is 28 hours above capacity. In the January 4 week, capacity is 40 hours and he is 20 hours above capacity.
 
@@ -52,15 +52,15 @@ It checks all 12 projects and 53 weeks: **636 combinations**. It also intentiona
 
 ### SQL join
 
-The [workload query](app.py#L47) connects `project_assignments` to `projects` on `project_id`, keeps active projects, and adds the hours for each person. It then connects the selected project's assignments to `people` on `person_id` to show names, and uses a `LEFT JOIN` to bring in the total. The left join keeps a person who has no active commitments and gives them zero. Summing before filtering the selected project matters: filtering first would leave out hours on the person's other projects. The selected project ID goes into `?`, separately from the SQL text.
+The [workload query](app.py#L48) connects `project_assignments` to `projects` on `project_id`, keeps active projects, and adds the hours for each person. It then connects the selected project's assignments to `people` on `person_id` to show names, and uses a `LEFT JOIN` to bring in the total. The left join keeps a person who has no active commitments and gives them zero. Summing before filtering the selected project matters: filtering first would leave out hours on the person's other projects. The selected project ID goes into `?`, separately from the SQL text.
 
 The [join-count cell](app.py#L36) checks **48 assignments → 48 after joining people → 48 after joining projects**. Each assignment matches one person and one project. For project 1, four assignments must produce four employee rows; the source-file verification also checks for missing or duplicate employees after the final join.
 
 ### AI step
 
-The [staffing_summary function](app.py#L190) sends the selected project's name, week, holiday dates, capacity, and employee totals to OpenRouter using `deepseek/deepseek-v4.1-flash-1017`. It reads the key from an environment variable. The [button cell](app.py#L235) calls it only when the user asks for a summary, rather than spending shared credit each time an input changes.
+The [staffing_summary function](app.py#L189) sends the selected project's name, week, holiday dates, capacity, and employee totals to OpenRouter using `deepseek/deepseek-v4.1-flash-1017`. It reads the key from an environment variable. The [button cell](app.py#L235) calls it only when the user asks for a summary, rather than spending shared credit each time an input changes.
 
-The model's job is to turn the table into a short explanation for a manager, including the overloaded employees and what to review before assigning work. SQL and Python calculate the numbers; the model explains them. The prompt tells it to use only the supplied report and not invent skills or availability. A live check of the January 18 example correctly returned Alex's 60 hours, 32-hour capacity, and 28-hour excess. The summary is advice to review, not an automatic staffing decision.
+The model's job is to turn the table into a short explanation for a manager, including the overloaded employees and what to review before assigning work. SQL and Python calculate the numbers; the model explains them. The prompt tells it to use only the supplied report and not invent skills or availability. A live check of the January 18 example correctly returned Alex's 60 hours, 32-hour capacity, and 28-hour excess. A second live check used the planned Future Staff Portal and an ordinary week: it correctly reported 40-hour capacity and no overloaded employees. The summary is advice to review, not an automatic staffing decision.
 
 ## The verification question
 

@@ -12,3 +12,6 @@ dependencies = [
     "python-dotenv",
     "requests",
 ]
+
+[tool.marimo.display]
+theme = "light"

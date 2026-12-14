@@ -1,0 +1,73 @@
+/* Change these colors and font names to restyle the whole planner. */
+:root {
+  --planner-green: #164c3c;
+  --planner-ink: #173c31;
+  --planner-ivory: #f6f3e9;
+  --planner-paper: #fffef9;
+  --planner-line: #dedfd2;
+  --planner-muted: #64746b;
+  --planner-amber: #a55c20;
+  --planner-amber-soft: #fff1dc;
+  --marimo-text-font: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  --marimo-heading-font: "Avenir Next", "Segoe UI", Arial, sans-serif;
+  --background: var(--planner-ivory);
+  --foreground: var(--planner-ink);
+  --primary: var(--planner-green);
+  --primary-foreground: #ffffff;
+  --border: var(--planner-line);
+  --ring: var(--planner-green);
+}
+body { background: var(--planner-ivory); }
+.marimo { color: var(--planner-ink); }
+.marimo h1, .marimo h2, .marimo h3 { font-family: var(--marimo-heading-font); }
+.planner-hero {
+  background: var(--planner-green);
+  color: #fffef9;
+  border-radius: 24px;
+  padding: 34px 38px 38px;
+  margin: 8px 0 10px;
+}
+.planner-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
+.planner-mark {
+  display: inline-grid; place-items: center; width: 38px; height: 38px;
+  border: 1px solid #83a38f; border-radius: 10px;
+  font-size: 13px; font-weight: 750; letter-spacing: -0.5px;
+}
+.planner-brand-name { font-size: 13px; font-weight: 650; letter-spacing: 0.02em; }
+.planner-hero .planner-eyebrow { color: #bcd2b6; }
+.planner-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: 0.13em; text-transform: uppercase; }
+.planner-hero h1 {
+  color: #fffef9 !important; font-size: clamp(30px, 4vw, 44px);
+  font-weight: 650; line-height: 1.12; letter-spacing: -0.045em; margin: 10px 0 14px;
+}
+.planner-hero p { color: #e1eadc; max-width: 530px; font-size: 15px; line-height: 1.65; margin: 0; }
+.planner-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 4px 0; }
+.planner-metric { padding: 23px 24px; background: var(--planner-paper); border: 1px solid var(--planner-line); border-radius: 18px; }
+.planner-metric-label { font-size: 12px; color: var(--planner-muted); font-weight: 650; }
+.planner-metric-value { font-size: 40px; line-height: 1.2; letter-spacing: -0.04em; font-weight: 650; margin: 10px 0 5px; }
+.planner-metric-note { font-size: 11px; color: var(--planner-muted); line-height: 1.5; }
+.planner-metric-attention { background: var(--planner-amber-soft); border-color: #e7d3b3; }
+.planner-metric-attention .planner-metric-value { color: var(--planner-amber); }
+.planner-section { margin: 8px 0 14px; }
+.planner-section .planner-eyebrow { color: var(--planner-muted); }
+.planner-section h2 { color: var(--planner-ink); font-size: 23px; font-weight: 650; letter-spacing: -0.025em; margin: 5px 0 7px; }
+.planner-section p { font-size: 13px; color: var(--planner-muted); margin: 0; line-height: 1.65; }
+.planner-holiday {
+  display: flex; align-items: flex-start; gap: 14px; border-left: 3px solid var(--planner-green);
+  background: #e9eee2; border-radius: 0 12px 12px 0; padding: 16px 20px; font-size: 13px; line-height: 1.65;
+}
+.planner-holiday strong { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
+/* Native controls keep their keyboard behavior and gain larger touch targets. */
+.marimo select { min-height: 44px; border: 1px solid var(--planner-line); border-radius: 9px; background: var(--planner-paper); padding: 9px 12px; font: inherit; color: var(--planner-ink); }
+.marimo select:focus-visible, .marimo button:focus-visible { outline: 3px solid #8aae8f; outline-offset: 3px; }
+.marimo table { font-size: 13px; }
+@media (max-width: 580px) {
+  .planner-hero { padding: 25px 23px 29px; border-radius: 18px; }
+  .planner-brand { margin-bottom: 26px; }
+  .planner-metrics { gap: 8px; }
+  .planner-metric { padding: 17px 12px; border-radius: 13px; }
+  .planner-metric-label { font-size: 10px; min-height: 28px; }
+  .planner-metric-value { font-size: 30px; }
+  .planner-metric-note { font-size: 10px; }
+}
+@media (max-width: 340px) { .planner-metrics { grid-template-columns: 1fr; } }

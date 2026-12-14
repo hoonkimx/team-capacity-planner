@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium", app_title="Team Capacity Planner")
+app = marimo.App(width="medium", app_title="Team Capacity Planner", css_file="theme.css")
 
 
 @app.cell
@@ -19,9 +19,11 @@ def _():
     import requests
     from dotenv import load_dotenv
 
+    panel_style = {"background": "var(--planner-paper)", "border": "1px solid var(--planner-line)",
+                   "border-radius": "18px", "padding": "24px", "margin": "4px 0"}
     root = Path(__file__).resolve().parent
     _loaded = load_dotenv(root / ".env")
-    return alt, csv, date, duckdb, json, mo, os, pl, requests, root, timedelta
+    return alt, csv, date, duckdb, json, mo, os, panel_style, pl, requests, root, timedelta
 
 
 @app.cell
@@ -85,32 +87,40 @@ def _(duckdb, root, timedelta):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md("""
-    # Team Capacity Planner
-    **BabsonAI Labs · Staffing decisions**
-
-    Check the team's existing commitments before assigning more work.
-    Choose a project and a planning week to see who is above the estimated capacity.
+    mo.Html("""
+    <header class="planner-hero">
+      <div class="planner-brand"><span class="planner-mark">BA</span>
+        <span class="planner-brand-name">BabsonAI Labs</span></div>
+      <div class="planner-eyebrow">People / Projects / Possibilities</div>
+      <h1>Team Capacity Planner</h1>
+      <p>A clearer view of your team's week. See existing commitments,
+      account for holidays, and make space before assigning more work.</p>
+    </header>
     """)
     return
 
 
 @app.cell
-def _(ask, date, mo, timedelta):
+def _(ask, date, mo, panel_style, timedelta):
     project_rows = ask("SELECT project_id, project_name, status FROM projects ORDER BY project_id").to_dicts()
     project_options = {}
     for _row in project_rows:
         label = f"{_row['project_name']} ({_row['status']})"
         project_options[label] = _row["project_id"]
-    project_picker = mo.ui.dropdown(project_options, value=list(project_options)[0], label="Project")
+    project_picker = mo.ui.dropdown(project_options, value=list(project_options)[0], label="Project", full_width=True)
     week_options = {}
     monday = date(2026, 12, 28)
     while monday.year <= 2027:
         sunday = monday + timedelta(days=6)
         week_options[f"{monday:%b %d, %Y} – {sunday:%b %d, %Y}"] = monday
         monday += timedelta(days=7)
-    week_picker = mo.ui.dropdown(week_options, value="Jan 18, 2027 – Jan 24, 2027", label="Planning week")
-    mo.vstack([project_picker, week_picker])
+    week_picker = mo.ui.dropdown(week_options, value="Jan 18, 2027 – Jan 24, 2027", label="Planning week", full_width=True)
+    mo.vstack([
+        mo.Html('<div class="planner-section"><span class="planner-eyebrow">01 / Set your view</span><h2>Plan the week ahead</h2><p>Choose a project and a week in 2027.</p></div>'),
+        mo.hstack([project_picker.style({"flex": "1", "min-width": "min(100%, 280px)"}),
+                   week_picker.style({"flex": "1", "min-width": "min(100%, 260px)"})],
+                  wrap=True, gap=1.25, align="end"),
+    ]).style(panel_style)
     return project_picker, week_picker
 
 
@@ -126,61 +136,72 @@ def _(get_workload, project_picker, week_picker):
 
 @app.cell(hide_code=True)
 def _(capacity, mo, over_count, roster):
-    mo.hstack([
-        mo.stat(label="Employees on project", value=len(roster)),
-        mo.stat(label="Capacity per employee", value=f"{capacity} h"),
-        mo.stat(label="Above capacity", value=over_count),
-    ], justify="space-around")
+    mo.Html(f"""
+    <div class="planner-metrics">
+      <section class="planner-metric"><div class="planner-metric-label">Project team</div>
+        <div class="planner-metric-value">{len(roster)}</div><div class="planner-metric-note">employees assigned</div></section>
+      <section class="planner-metric"><div class="planner-metric-label">Weekly capacity</div>
+        <div class="planner-metric-value">{capacity}<span style="font-size:18px"> h</span></div><div class="planner-metric-note">per employee, after holidays</div></section>
+      <section class="planner-metric planner-metric-attention"><div class="planner-metric-label">Above capacity</div>
+        <div class="planner-metric-value">{over_count}</div><div class="planner-metric-note">employees to review</div></section>
+    </div>
+    """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo, week_holidays):
+    from html import escape as _escape
     holiday_text = "No nationwide public holidays in this week."
     if week_holidays.height:
         holiday_lines = []
         for _holiday in week_holidays.to_dicts():
             holiday_lines.append(f"{_holiday['holiday_date']:%b %d}: {_holiday['holiday_name']}")
         holiday_text = " · ".join(holiday_lines)
-    mo.callout(mo.md(f"**Holidays this week:** {holiday_text}"), kind="info")
+    mo.Html(f'<aside class="planner-holiday"><div><strong>Holidays this week</strong>{_escape(holiday_text)}</div></aside>')
     return
 
 
 @app.cell(hide_code=True)
-def _(alt, capacity, mo, pl, roster):
+def _(alt, capacity, mo, panel_style, roster):
     workload_chart = alt.Chart(alt.Data(values=roster)).mark_bar(orient="horizontal", size=28).encode(
-        x=alt.X("committed_hours:Q", title="Weekly hours across active projects"),
+        x=alt.X("committed_hours:Q", title="Weekly committed hours", axis=alt.Axis(tickCount=6)),
         y=alt.Y("employee:N", sort="-x", title=None),
         color=alt.condition(alt.datum.committed_hours > capacity,
-                            alt.value("#b45309"), alt.value("#0f766e")),
+                            alt.value("#a55c20"), alt.value("#164c3c")),
         tooltip=[alt.Tooltip("employee:N", title="Employee"),
                  alt.Tooltip("committed_hours:Q", title="Committed hours"),
                  alt.Tooltip("capacity_hours:Q", title="Capacity"),
                  alt.Tooltip("over_capacity_hours:Q", title="Hours above capacity")],
     ).properties(height=230)
     capacity_line = alt.Chart(alt.Data(values=[{"limit": capacity}])).mark_rule(
-        color="#334155", strokeDash=[5, 4], size=2
+        color="#64746b", strokeDash=[5, 4], size=2
     ).encode(x="limit:Q")
     mo.vstack([
-        mo.md("## Weekly workload\nAmber bars exceed capacity. The dashed line marks this week's capacity."),
-        (workload_chart + capacity_line).properties(width="container"),
-    ])
+        mo.Html('<div class="planner-section"><span class="planner-eyebrow">02 / See the balance</span><h2>Weekly workload</h2><p>All active projects, side by side. Amber bars exceed this week’s capacity; the dashed line marks the limit.</p></div>'),
+        (workload_chart + capacity_line).properties(width="container", background="#fffef9")
+            .configure_view(stroke=None)
+            .configure_axis(labelFont="sans-serif", titleFont="sans-serif", labelColor="#64746b",
+                            titleColor="#64746b", gridColor="#e6e7dc", domain=False,
+                            ticks=False, labelPadding=10, titlePadding=16),
+    ]).style(panel_style)
     return
 
 
 @app.cell(hide_code=True)
-def _(mo, roster):
+def _(mo, panel_style, roster):
     display_rows = []
     for _row in roster:
         display_rows.append({"Employee": _row["employee"], "Project role": _row["project_role"],
-                             "Hours on selected project": _row["selected_project_hours"],
-                             "Hours across active projects": _row["committed_hours"],
-                             "Capacity (hours)": _row["capacity_hours"],
-                             "Hours above capacity": _row["over_capacity_hours"]})
+                             "Project hours": _row["selected_project_hours"],
+                             "Active hours": _row["committed_hours"],
+                             "Capacity": _row["capacity_hours"],
+                             "Over capacity": _row["over_capacity_hours"]})
     mo.vstack([
-        mo.md("### Project team\nThe selected-project hours count toward the total only when that project is active."),
-        mo.ui.table(display_rows, selection=None, show_download=True),
-    ])
+        mo.Html('<div class="planner-section"><span class="planner-eyebrow">03 / Meet the team</span><h2>Commitments in detail</h2><p>All values are weekly hours. Project hours count toward active hours only when the selected project is active.</p></div>'),
+        mo.ui.table(display_rows, selection=None, show_download=True, freeze_columns_left=["Employee"],
+                    wrapped_columns=["Project role"], show_data_types=False),
+    ]).style(panel_style)
     return
 
 
@@ -225,9 +246,12 @@ def _(json, os, requests):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    summary_button = mo.ui.run_button(label="Generate staffing summary")
-    mo.vstack([mo.md("## Staffing summary\nGet a short explanation of this team's numbers and what to review next."), summary_button])
+def _(mo, panel_style):
+    summary_button = mo.ui.run_button(label="Generate staffing summary", kind="success", full_width=True)
+    mo.vstack([
+        mo.Html('<div class="planner-section"><span class="planner-eyebrow">04 / Decide what’s next</span><h2>From numbers to next steps</h2><p>Get a short staffing summary with the key numbers and what to review before assigning more work.</p></div>'),
+        summary_button,
+    ]).style(panel_style)
     return (summary_button,)
 
 

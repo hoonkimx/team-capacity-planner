@@ -34,6 +34,8 @@ Walkthrough video: to be recorded and added before the video deadline.
 
 Nicole, who is outside this course, tried the app and said she wanted a more attractive design. In response, I redesigned the app with clearer headings, summary cards, larger controls, and a more readable workload chart and table. The final direction uses cobalt and cream, condensed editorial typography, subtle transitions, and an illustrated footer. The design changes keep the same planning features and calculations.
 
+The reported classmate comments about graph functionality and layout, along with the related fixes, are recorded in [feedback.md](feedback.md).
+
 ## How I know these numbers are right
 
 The [verification cell in app.py](app.py#L285) reads the original CSV files and adds each person's active-project hours with a Python loop. It separately counts distinct weekday holiday dates, calculates capacity, and compares the totals, roster membership, capacity, and excess hours with the product's SQL results. An `assert` stops the check if the numbers disagree; opening **Check these numbers** shows the comparisons for the selected inputs.

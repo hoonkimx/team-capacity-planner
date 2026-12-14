@@ -1,27 +1,34 @@
 # Class Group Feedback
 
-Class-group test notes are pending. Nicole's separate design feedback is recorded in README.md.
+These notes record the classmate feedback I remember. The comments are paraphrases, not direct quotations. Nicole's separate feedback is recorded in README.md.
 
 ## Input chosen by the group
 
-Pending the actual project, week, or other input chosen for the group trial.
+The exact project and week used for this feedback are not available in these notes.
 
 ## Prediction before running
 
-Pending the prediction recorded before the group runs that input.
+A prediction made before the original trial is not available in these notes.
 
 ## What the product showed
 
-Pending the actual output from the group trial.
+One classmate reported that the graph functionality was not working. The specific graph behavior and numerical output from that trial are not available in these notes.
 
 ## Questions asked
 
-Pending the group's actual questions.
+The feedback provided concerned graph functionality and the layout. No specific questions were supplied.
 
-## “I would want” comments
+## Comments and “I would want” requests
 
-Pending the group's exact comments.
+- One classmate reported that the graph functionality was not working.
+- Another classmate said the layout was difficult to follow.
 
-## Changes after the group trial
+The exact wording of any “I would want” sentences was not provided; the comments above are paraphrases.
 
-To be recorded after the feedback is received.
+## Related fixes and improvements
+
+- Corrected the workload chart rendering so the bars appear. The [chart correction](https://github.com/hoonkimx/team-capacity-planner/commit/b30fcaa2c8f7929161b17859fb07199de15f41c4) is in the repository history.
+- Checked that changing the selected week changes the capacity and excess-hour figures, and visually checked the chart at desktop and phone widths.
+- Made the layout easier to follow with numbered sections for choosing inputs, reading workload, reviewing the team, and generating a staffing summary.
+- Added clearer headings, summary cards, responsive controls, and a consistent cobalt-and-cream visual theme. The [editorial redesign](https://github.com/hoonkimx/team-capacity-planner/commit/1fe2f79118f9244fe3705e5cb92d1044b3fcf04c) records these changes.
+- Re-ran the independent checks: all 636 project/week combinations agreed with the Python calculations.

@@ -1,0 +1,8 @@
+{
+  "source": "https://date.nager.at/api/v3/PublicHolidays/2027/US",
+  "downloaded_at": "2026-12-14T20:54:04.665424+00:00",
+  "received": 17,
+  "kept": 10,
+  "excluded": 7,
+  "filter": "global=true and types includes Public"
+}

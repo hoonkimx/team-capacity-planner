@@ -1,11 +1,14 @@
 [project]
-name = "project"
+name = "team-capacity-planner"
 version = "0.1.0"
-description = "Add your description here"
+description = "Project workloads, real public holidays, and staffing summaries"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "altair>=6.3.0",
+    "duckdb>=1.5.6",
     "marimo[recommended]",
+    "polars>=1.44.2",
     "python-dotenv",
     "requests",
 ]

@@ -25,6 +25,12 @@ The feedback provided concerned graph functionality and the layout. No specific 
 
 The exact wording of any “I would want” sentences was not provided; the comments above are paraphrases.
 
+## Additional classmate feedback — December 17, 2026
+
+My classmates suggested adding a text box where a user can type a question and get an answer. They wanted this alongside the existing project and week selectors, chart, table, and staffing summary, giving the user another way to interact with the app.
+
+This is a proposed enhancement from their feedback.
+
 ## Related fixes and improvements
 
 - Corrected the workload chart rendering so the bars appear. The [chart correction](https://github.com/hoonkimx/team-capacity-planner/commit/b30fcaa2c8f7929161b17859fb07199de15f41c4) is in the repository history.

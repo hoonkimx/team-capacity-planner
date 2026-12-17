@@ -12,9 +12,13 @@ The new public_holidays table will hold real US holiday data loaded by a Python 
 
 The AI step will use the course OpenRouter key to turn the displayed workload and holiday results into a short staffing summary. It will explain which employees are over the estimated capacity and suggest what the manager should review before assigning more work, without inventing employee skills or availability.
 
+After classmate feedback, I will add an **Ask the planner** text box alongside the existing features. It will answer questions about any employee’s commitments and estimated spare or excess capacity for the selected week, using calculated company-wide data. The existing staffing summary will stay focused on the selected project. Answers will explain the saved data and suggest reviews, without claiming to know skills, vacations, or actual availability.
+
 ## How to use it
 
 Choose a project and a week to compare the team's existing commitments with the estimated capacity. The table and chart include each person's hours across all active projects, so you can review overloaded people before adding work. Click **Generate staffing summary** for a short explanation of the displayed results.
+
+For a specific question, use **Ask the planner** below the summary. Enter a full employee name or ask who has spare capacity, which active projects contribute to someone’s workload, or what to review before assigning more work. Click **Ask the planner** to submit. This answer covers **all 25 employees for the selected week**, independent of the selected project. Changing the week clears the question and answer; changing the project keeps the company-wide answer. Calls happen only on submission, not while typing. Questions are limited to 600 characters.
 
 Local run from the repository root:
 
@@ -24,7 +28,7 @@ uv run python db/build.py
 uv run marimo run app.py
 ```
 
-Copy `.env.example` to `.env` and set the course OpenRouter key privately for the summary. On Render, set `OPENROUTER_API_KEY` in the service's environment settings. The table and chart still work when the summary service is unavailable. The class key expires December 31, 2026, and uses shared credit.
+Copy `.env.example` to `.env` and set the course OpenRouter key privately for both explanation features. On Render, set `OPENROUTER_API_KEY` in the service's environment settings. The table and chart still work when either explanation service is unavailable. The class key expires December 31, 2026, and uses shared credit.
 
 Product: [Open Team Capacity Planner](https://team-capacity-planner-cbyz.onrender.com/). The free service may take about a minute to wake after inactivity.
 
@@ -38,7 +42,7 @@ The reported classmate comments about graph functionality and layout, along with
 
 ## How I know these numbers are right
 
-The [verification cell in app.py](app.py#L285) reads the original CSV files and adds each person's active-project hours with a Python loop. It separately counts distinct weekday holiday dates, calculates capacity, and compares the totals, roster membership, capacity, and excess hours with the product's SQL results. An `assert` stops the check if the numbers disagree; opening **Check these numbers** shows the comparisons for the selected inputs.
+The [verification cell in app.py](app.py#L328) reads the original CSV files and adds each person's active-project hours with a Python loop. It separately counts distinct weekday holiday dates, calculates capacity, and compares the totals, roster membership, capacity, and excess hours with the product's SQL results. An `assert` stops the check if the numbers disagree; opening **Check these numbers** shows the comparisons for the selected inputs.
 
 For Customer Support Assistant in the week of January 18, 2027, Alex Morgan has 60 committed hours (20 on each of three active projects). The holiday lowers capacity from 40 to 32 hours, so he is 28 hours above capacity. In the January 4 week, capacity is 40 hours and he is 20 hours above capacity.
 
@@ -60,9 +64,19 @@ The [join-count cell](app.py#L38) checks **48 assignments → 48 after joining p
 
 ### AI step
 
-The [staffing_summary function](app.py#L221) sends the selected project's name, week, holiday dates, capacity, and employee totals to OpenRouter using `deepseek/deepseek-v4.1-flash-1017`. It reads the key from an environment variable. The [button cell](app.py#L270) calls it only when the user asks for a summary, rather than spending shared credit each time an input changes.
+The [staffing_summary function](app.py#L220) sends the selected project's name, week, holiday dates, capacity, and employee totals to OpenRouter using `deepseek/deepseek-v4.1-flash-1017`. It reads the key from an environment variable. The [button cell](app.py#L270) calls it only when the user asks for a summary, rather than spending shared credit each time an input changes.
 
 The model's job is to turn the table into a short explanation for a manager, including the overloaded employees and what to review before assigning work. SQL and Python calculate the numbers; the model explains them. The prompt tells it to use only the supplied report and not invent skills or availability. A live check of the January 18 example correctly returned Alex's 60 hours, 32-hour capacity, and 28-hour excess. A second live check used the planned Future Staff Portal and an ordinary week: it correctly reported 40-hour capacity and no overloaded employees. The summary is advice to review, not an automatic staffing decision.
+
+### Question box
+
+The [question helper](planner_questions.py) separately builds a company-wide report. SQL sums active commitments for each employee, then a left join retains all 25 people, including those with zero active hours. Python adds the already calculated weekly capacity, excess hours, spare hours, and assignment details. The question joins preserve **48 assignments → 48 with projects** and **25 people → 25 with active totals**; assertions reject lost or duplicated rows. The whole-hour cast affects 19 active employee totals without changing their values; the other six employees receive zero active hours.
+
+The question and calculated report go to the same approved OpenRouter model using the private environment key. The question is sent as text, never executed as SQL. The model explains these facts in at most 150 words and suggests what to review. It is instructed to ask about ambiguous names, decline unknown people or unsupported questions, and avoid inventing skills or availability. It cannot change assignments. Unlike the existing project summary, its scope is company-wide and its focus comes from the user’s question. Model answers still need review against the numbers.
+
+Run `uv run python checks/check_questions.py` to independently compare all 25 people’s totals, spare/excess hours, and assignment details for 53 weeks against the source CSVs. It also checks blank/long input, missing configuration, service errors, malformed/empty replies, timeouts, and successful response handling without spending credit. The existing 636 project/week checks also pass.
+
+Local live checks on December 17, 2026 returned Alex’s **60 / 32 / 28** committed/capacity/excess hours for the January 18 week and his three 20-hour active projects. An unknown employee was declined. In the January 4 week, the answer correctly identified six employees tied at **40 spare hours** and warned that estimated spare capacity does not prove availability. The existing project summary returned Alex’s **60 / 40 / 20** hours in that ordinary week. Browser checks confirmed that a week change clears the question/answer and updates chart/table capacity, while changing the project preserves the company-wide answer. Desktop and phone layouts were inspected with the existing theme files unchanged.
 
 ## The verification question
 

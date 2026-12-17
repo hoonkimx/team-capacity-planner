@@ -280,6 +280,51 @@ def _(capacity, mo, project_picker, roster, staffing_summary, summary_button, we
 
 
 @app.cell
+def _():
+    from planner_questions import answer_question, question_report
+    return answer_question, question_report
+
+
+@app.cell(hide_code=True)
+def _(mo, panel_style, week_picker):
+    question_form = mo.ui.text_area(
+        label="Your workload question", placeholder="Why is Alex Morgan over capacity?",
+        max_length=600, rows=3, full_width=True,
+    ).form(submit_button_label="Ask the planner", clear_on_submit=False)
+    mo.vstack([
+        mo.Html('<div class="planner-section"><span class="planner-eyebrow">05 / Ask a follow-up</span><h2>Ask the planner</h2><p>Ask about any employee in the company for the selected week. The project selector does not limit these answers.</p></div>'),
+        mo.md(f"**Week of {week_picker.value:%B %d, %Y}** · Company-wide workload estimates"),
+        mo.md("Try **‘Why is Alex Morgan over capacity?’**, **‘Who has the most spare capacity?’**, or **‘Which active projects contribute to Alex Morgan’s workload?’**"),
+        question_form,
+        mo.md("Answers use saved commitments and holiday-adjusted capacity. They can suggest what to review, but cannot confirm skills, vacations, actual availability, or change assignments. Unlike the project summary, you choose the question. Changing the week clears this question and answer."),
+    ]).style(panel_style)
+    return (question_form,)
+
+
+@app.cell
+def _(ask, get_workload, question_report, week_picker):
+    _unused_roster, _holidays, _capacity = get_workload(1, week_picker.value)
+    company_report = question_report(ask, week_picker.value, _capacity, _holidays)
+    return (company_report,)
+
+
+@app.cell(hide_code=True)
+def _(answer_question, company_report, mo, panel_style, question_form, week_picker):
+    mo.stop(question_form.value is None)
+    from html import escape as _question_escape
+    _question = question_form.value
+    with mo.status.spinner(title="Reviewing the company workload…"):
+        _answer = answer_question(_question, company_report)
+    mo.vstack([
+        mo.md(f"**Answer for the week of {week_picker.value:%B %d, %Y} · All employees**"),
+        mo.Html(f"<p><strong>Your question:</strong> {_question_escape(_question)}</p>"),
+        mo.callout(mo.md(_answer["text"]), kind="info" if _answer["ok"] else "warn"),
+        mo.md("Check the hours before making a staffing decision. Changing assignments requires a manager’s review."),
+    ]).style(panel_style)
+    return
+
+
+@app.cell
 def _(csv, date, root, timedelta):
     # Independent calculation: read source CSVs, without SQL or its results.
     def verify_numbers(project_id, monday, actual_roster, actual_capacity):

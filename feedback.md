@@ -29,7 +29,7 @@ The exact wording of any “I would want” sentences was not provided; the comm
 
 My classmates suggested adding a text box where a user can type a question and get an answer. They wanted this alongside the existing project and week selectors, chart, table, and staffing summary, giving the user another way to interact with the app.
 
-This is a proposed enhancement from their feedback.
+I added this as an **Ask the planner** panel: questions cover all employees for the selected week, while the existing summary stays focused on the selected project. It includes example questions and explains the data limits. The original controls, chart, table, summary, and theme remain in place. The local version was reviewed and approved before committing and deploying the enhancement.
 
 ## Related fixes and improvements
 
